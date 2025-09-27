@@ -199,20 +199,38 @@ svg {
 }
 
 .box {
-  background: rgba(255,255,255,0.04);
-  padding: 14px;
-  border-radius: 10px;
+  background: rgba(255,255,255,0.07);
+  padding: 18px 18px 14px 18px;
+  border-radius: 12px;
   flex: 1;
   box-shadow: 0 2px 8px #0002;
+  margin-bottom: 0;
+  border: 1.5px solid rgba(56,189,248,0.10);
+  transition: box-shadow 0.2s;
 }
 
-pre {
-  background: rgba(0,0,0,0.18);
-  padding: 12px;
+.box strong {
+  font-size: 17px;
+  color: #60a5fa;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+pre#algo {
+  background: rgba(16,22,36,0.92);
+  padding: 14px 14px 12px 14px;
   border-radius: 8px;
   color: #dbeafe;
-  overflow: auto;
   font-size: 15px;
+  line-height: 1.7;
+  margin: 8px 0 0 0;
+  border: 1px solid #1e293b;
+  box-shadow: 0 1px 4px #0001;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'Fira Mono', 'Consolas', 'Menlo', monospace;
 }
 
 footer {
