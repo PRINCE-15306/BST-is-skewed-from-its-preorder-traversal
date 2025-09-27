@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skewed BST Preorder Simulator</title>
+  <style>
+    :root {
+  --bg: #101624;
+  --card: rgba(24, 32, 48, 0.85);
+  --accent: linear-gradient(90deg, #60a5fa 0%, #38bdf8 100%);
+  --accent-solid: #38bdf8;
+  --muted: #a3b8d1;
+  --good: #22c55e;
+  --bad: #ef4444;
+  --glass: rgba(255,255,255,0.08);
+  --shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #101624 0%, #1e293b 100%);
+  color: #e6eef8;
+  padding: 32px;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0;
+  letter-spacing: 0.5px;
+  background: var(--accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+p.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 24px;
+  margin-top: 18px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid var(--glass);
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+input[type=text] {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #38bdf8;
+  background: rgba(24,32,48,0.7);
+  color: #e6eef8;
+  font-size: 17px;
+  transition: border 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(56,189,248,0.08);
+}
+
+input[type=text]:focus {
+  border-color: #60a5fa;
+  outline: none;
+  box-shadow: 0 0 0 2px #60a5fa33;
+}
+
+button {
+  background: var(--accent);
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: #062031;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 17px;
+  box-shadow: 0 2px 8px #60a5fa22;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px #2563eb33;
+}
+
+.result {
+  margin-top: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 17px;
+  min-height: 36px;
+}
+
+.badge {
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px #0002;
+}
+
+.good {
+  background: linear-gradient(90deg, #063b30 0%, #22c55e 100%);
+  color: #22c55e;
+  border: 1.5px solid #22c55e44;
+}
+
+.bad {
+  background: linear-gradient(90deg, #3b0b0b 0%, #ef4444 100%);
+  color: #ef4444;
+  border: 1.5px solid #ef444444;
+}
+
+.explain {
+  margin-top: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+.viz {
+  margin-top: 22px;
+  padding: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border-radius: 14px;
+  box-shadow: 0 2px 12px #0002;
+}
+
+svg {
+  width: 100%;
+  height: 220px;
+}
+
+.node {
+  fill: #1e293b;
+  stroke: #38bdf8;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 2px 8px #38bdf822);
+}
+
+.nlabel {
+  font-size: 14px;
+  fill: #e6eef8;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #0006;
+}
+
+.arrow {
+  stroke-width: 2.5;
+  fill: none;
+  opacity: 0.85;
+}
+
+.left {
+  stroke: #60a5fa;
+}
+
+.right {
+  stroke: #a78bfa;
+}
+
+.info {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.box {
+  background: rgba(255,255,255,0.04);
+  padding: 14px;
+  border-radius: 10px;
+  flex: 1;
+  box-shadow: 0 2px 8px #0002;
+}
+
+pre {
+  background: rgba(0,0,0,0.18);
+  padding: 12px;
+  border-radius: 8px;
+  color: #dbeafe;
+  overflow: auto;
+  font-size: 15px;
+}
+
+footer {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+  opacity: 0.85;
+}
+
+/* ...existing code... */
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Skewed BST — Preorder Simulator</h1>
+        <p class="lead">Paste a BST preorder (comma or space separated). The page checks whether the BST could be skewed (every node has at most one child) and visualizes the structure.</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <input id="preorder" type="text" placeholder="Example: 20, 10, 11 or 8 5 1 7 10" value="20, 10, 11">
+        <button id="check">Check</button>
+        <button id="random">Random Example</button>
+      </div>
+      <div class="result" id="resultArea" aria-live="polite"></div>
+
+      <div class="explain" id="explain"></div>
+
+      <div class="viz" id="vizWrap">
+        <svg id="viz" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="info">
+        <div class="box">
+          <strong>Algorithm (O(n))</strong>
+          <pre id="algo">1. For every index i compute suffix min and suffix max of elements after i.
+2. For each element A[i] check: suffixMin[i+1] > A[i] OR suffixMax[i+1] < A[i].
+3. If true for all i, then every node has at most one child.
+
+Explanation: in preorder of a BST, nodes that follow root must either all be smaller (left subtree) or all larger (right subtree). For a node to have one child only, all the remaining elements must be on the same side of it.
+          </pre>
+        </div>
+        <div class="box">
+          <strong>Complexity</strong>
+          <div style="margin-top:6px;color:var(--muted)">Time: O(n) — one pass to build suffix min/max and one pass to verify. Space: O(n) for suffix arrays.</div>
+        </div>
+      </div>
+
+      <footer>Tip: you can use integers (positive/negative). Duplicate values are not allowed for BST — this tool will treat duplicates as invalid input.</footer>
+    </div>
+  </div>
+
+<script>
+function parseInput(s){
+  if(!s) return [];
+  // split on commas or whitespace
+  const parts = s.split(/[,\s]+/).filter(x=>x.trim().length>0);
+  const nums = parts.map(x=>{
+    if(!/^[-+]?\d+$/.test(x)) return NaN;
+    return Number(x);
+  });
+  return nums;
+}
+
+function isSkewedPreorder(A){
+  const n=A.length;
+  if(n<=2) return {skewed:true, reason: 'Trivially skewed (<=2 nodes)', directions: A.slice(0)};
+  // compute suffix min and max
+  const sufMin=new Array(n).fill(Infinity);
+  const sufMax=new Array(n).fill(-Infinity);
+  sufMin[n-1]=A[n-1]; sufMax[n-1]=A[n-1];
+  for(let i=n-2;i>=0;--i){
+    sufMin[i]=Math.min(A[i], sufMin[i+1]);
+    sufMax[i]=Math.max(A[i], sufMax[i+1]);
+  }
+  // check each index except last
+  for(let i=0;i<n-1;++i){
+    const minRem = sufMin[i+1];
+    const maxRem = sufMax[i+1];
+    if(!(minRem > A[i] || maxRem < A[i])){
+      return {skewed:false, idx:i, val:A[i], minRem,maxRem, directions: A.slice(0)};
+    }
+  }
+  return {skewed:true, reason:'All nodes have at most one child', directions: A.slice(0)};
+}
+
+function drawVisualization(A, result){
+  const svg = document.getElementById('viz');
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  const n = A.length;
+  if(n === 0) return;
+  const w = 900, h = 260;
+  // Build tree from preorder
+  function buildTree(preorder) {
+    if (!preorder.length) return null;
+    let root = { val: preorder[0], left: null, right: null };
+    let stack = [root];
+    for (let i = 1; i < preorder.length; i++) {
+      let node = { val: preorder[i], left: null, right: null };
+      if (preorder[i] < stack[stack.length - 1].val) {
+        stack[stack.length - 1].left = node;
+        stack.push(node);
+      } else {
+        let last;
+        while (stack.length && preorder[i] > stack[stack.length - 1].val) {
+          last = stack.pop();
+        }
+        last.right = node;
+        stack.push(node);
+      }
+    }
+    return root;
+  }
+
+  // Assign positions (x, y) for each node
+  let levels = [];
+  function traverse(node, depth, pos) {
+    if (!node) return;
+    if (!levels[depth]) levels[depth] = [];
+    levels[depth].push(node);
+    node.depth = depth;
+    node.pos = levels[depth].length - 1;
+    traverse(node.left, depth + 1, node.pos * 2);
+    traverse(node.right, depth + 1, node.pos * 2 + 1);
+  }
+  const tree = buildTree(A);
+  traverse(tree, 0, 0);
+
+  // Calculate positions
+  let nodePositions = [];
+  let maxLevel = levels.length;
+  let xGap = w / (Math.pow(2, maxLevel - 1) + 1);
+  let yGap = h / (maxLevel + 1);
+
+  function setPositions(node, depth, x, y) {
+    if (!node) return;
+    node.x = x;
+    node.y = y;
+    nodePositions.push(node);
+    if (node.left) setPositions(node.left, depth + 1, x - xGap / Math.pow(2, depth), y + yGap);
+    if (node.right) setPositions(node.right, depth + 1, x + xGap / Math.pow(2, depth), y + yGap);
+  }
+  setPositions(tree, 0, w / 2, yGap);
+
+  // Draw edges
+  nodePositions.forEach(node => {
+    if (node.left) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', node.x);
+      line.setAttribute('y1', node.y + 18);
+      line.setAttribute('x2', node.left.x);
+      line.setAttribute('y2', node.left.y - 18);
+      line.setAttribute('stroke', '#60a5fa');
+      line.setAttribute('stroke-width', '2.5');
+      svg.appendChild(line);
+    }
+    if (node.right) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', node.x);
+      line.setAttribute('y1', node.y + 18);
+      line.setAttribute('x2', node.right.x);
+      line.setAttribute('y2', node.right.y - 18);
+      line.setAttribute('stroke', '#a78bfa');
+      line.setAttribute('stroke-width', '2.5');
+      svg.appendChild(line);
+    }
+  });
+
+  // Draw nodes
+  nodePositions.forEach(node => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', node.x);
+    c.setAttribute('cy', node.y);
+    c.setAttribute('r', 18);
+    c.setAttribute('class', 'node');
+    g.appendChild(c);
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', node.x);
+    t.setAttribute('y', node.y + 4);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('class', 'nlabel');
+    t.textContent = node.val;
+    g.appendChild(t);
+    svg.appendChild(g);
+  });
+}
+
+// UI wiring
+const inp = document.getElementById('preorder');
+const btn = document.getElementById('check');
+const rand = document.getElementById('random');
+const resultArea = document.getElementById('resultArea');
+const explain = document.getElementById('explain');
+
+btn.addEventListener('click', ()=>{
+  const A = parseInput(inp.value);
+  resultArea.innerHTML=''; explain.textContent='';
+  if(A.length===0){ resultArea.textContent='Enter at least one integer.'; return; }
+  if(A.some(x=>Number.isNaN(x))){ resultArea.innerHTML='<div style="color:#f97316;font-weight:700">Invalid input — only integers allowed (no duplicates).</div>'; return; }
+  // check duplicates
+  const set = new Set(A);
+  if(set.size !== A.length){ resultArea.innerHTML='<div style="color:#f97316;font-weight:700">Duplicates detected — BST preorder must not contain duplicates for this tool.</div>'; return; }
+
+  const res = isSkewedPreorder(A);
+  if(res.skewed){
+    const b = document.createElement('div'); b.className='badge good'; b.textContent='Skewed';
+    resultArea.appendChild(b);
+    const info = document.createElement('div'); info.style.color='#9ae6b4'; info.style.marginLeft='8px'; info.textContent = res.reason || 'Yes — every node has at most one child.';
+    resultArea.appendChild(info);
+    explain.textContent = "All checks passed. Every node's remaining subtree falls entirely on one side (left or right).";
+  } else {
+    const b = document.createElement('div'); b.className='badge bad'; b.textContent='Not Skewed';
+    resultArea.appendChild(b);
+    const info = document.createElement('div'); info.style.color='#fecaca'; info.style.marginLeft='8px';
+    info.innerHTML = `Failed at index ${res.idx} (value ${res.val}). Remaining values range: [${res.minRem}, ${res.maxRem}] — some are on both sides of ${res.val}.`;
+    resultArea.appendChild(info);
+    explain.textContent = 'At least one node has remaining elements on both sides — that node must have two children, so the BST is not skewed.';
+  }
+  drawVisualization(A,res);
+});
+
+rand.addEventListener('click', ()=>{
+  const examples = [
+    '20, 10, 11', '8 5 1 7 10', '5,4,3,2,1', '1,2,3,4,5', '50, 40, 30, 35, 45, 60, 70', '20, 10, 5, 1, 2, 15'
+  ];
+  inp.value = examples[Math.floor(Math.random()*examples.length)];
+});
+
+// allow enter key
+inp.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ btn.click(); e.preventDefault(); } });
+
+// initial draw
+btn.click();
+</script>
+</body>
+</html>
